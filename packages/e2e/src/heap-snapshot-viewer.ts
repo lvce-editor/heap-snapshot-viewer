@@ -134,6 +134,8 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const stringsTab = Locator('.HeapSnapshotViewTab').nth(2)
   // eslint-disable-next-line e2e/no-direct-click -- The view selector is extension-local and has no shared page object.
   await stringsTab.click()
+  const stringsEditorTab = Locator('.MainTabSelected .TabTitle')
+  await expect(stringsEditorTab).toHaveText('test with spaces.heapsnapshot.json')
   const editor = Locator('.Editor')
   await expect(editor).toBeVisible()
   const stringRows = Locator('.EditorRow')
