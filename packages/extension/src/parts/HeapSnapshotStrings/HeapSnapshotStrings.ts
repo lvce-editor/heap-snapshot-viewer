@@ -4,27 +4,37 @@ import { readHeapSnapshotBlob } from '../ReadHeapSnapshotBlob/ReadHeapSnapshotBl
 const scheme = 'heapnapshot-strings'
 const prefix = `${scheme}:///`
 const documentExtension = '.json'
+const localFileUriPrefix = 'file:///'
+const localFilePathPrefix = 'file/'
+const otherSourcePathPrefix = 'uri/'
 
-export const createHeapSnapshotStringsUri = (sourceUri: string): string =>
-  `${prefix}${encodeURIComponent(sourceUri)}${documentExtension}`
+export const createHeapSnapshotStringsUri = (sourceUri: string): string => {
+  const sourcePath = sourceUri.startsWith(localFileUriPrefix)
+    ? `${localFilePathPrefix}${sourceUri.slice(localFileUriPrefix.length)}`
+    : `${otherSourcePathPrefix}${sourceUri}`
+  return `${prefix}${sourcePath}${documentExtension}`
+}
 
 export const getHeapSnapshotSourceUri = (uri: string): string => {
-  if (!uri.startsWith(prefix)) {
+  if (!uri.startsWith(prefix) || !uri.endsWith(documentExtension)) {
     throw new Error('Invalid heap snapshot strings URI')
   }
+  const sourcePath = uri.slice(prefix.length, -documentExtension.length)
+  if (sourcePath.startsWith(localFilePathPrefix)) {
+    return `${localFileUriPrefix}${sourcePath.slice(localFilePathPrefix.length)}`
+  }
   try {
-    const encodedSourceUri = uri.slice(prefix.length)
-    if (!encodedSourceUri.endsWith(documentExtension)) {
-      throw new Error('Invalid heap snapshot strings URI')
+    // Older saved tabs encoded the entire source URI into one path segment.
+    const sourceUri = sourcePath.startsWith(otherSourcePathPrefix)
+      ? sourcePath.slice(otherSourcePathPrefix.length)
+      : decodeURIComponent(sourcePath)
+    if (sourceUri) {
+      return sourceUri
     }
-    const sourceUri = decodeURIComponent(encodedSourceUri.slice(0, -documentExtension.length))
-    if (!sourceUri) {
-      throw new Error('The source heap snapshot URI is missing')
-    }
-    return sourceUri
   } catch {
     throw new Error('Invalid heap snapshot strings URI')
   }
+  throw new Error('Invalid heap snapshot strings URI')
 }
 
 interface SizedString {

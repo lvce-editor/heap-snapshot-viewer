@@ -6,9 +6,26 @@ import {
   getHeapSnapshotSourceUri,
 } from '../src/parts/HeapSnapshotStrings/HeapSnapshotStrings.ts'
 
-test('round trips source URIs with spaces and URI delimiters', () => {
-  const sourceUri = 'file:///workspace/a path/heap?snapshot#1.heapsnapshot'
+test('uses the original filename and path for local file URIs', () => {
+  const sourceUri = 'file:///workspace/a path/heap%20snapshot?#1.heapsnapshot'
+  const uri = createHeapSnapshotStringsUri(sourceUri)
+  expect(uri).toBe('heapnapshot-strings:///file/workspace/a path/heap%20snapshot?#1.heapsnapshot.json')
+  expect(getHeapSnapshotSourceUri(uri)).toBe(sourceUri)
+})
+
+test.each([
+  'file:///C:/Users/User/snapshot.heapsnapshot',
+  'file://server/share/snapshot.heapsnapshot',
+  'remote://host/workspace/snapshot.heapsnapshot',
+  '/tmp/a path/snapshot.heapsnapshot',
+])('round trips the source %s', (sourceUri) => {
   expect(getHeapSnapshotSourceUri(createHeapSnapshotStringsUri(sourceUri))).toBe(sourceUri)
+})
+
+test('decodes an older saved strings URI', () => {
+  expect(getHeapSnapshotSourceUri('heapnapshot-strings:///file%3A%2F%2F%2Fworkspace%2Fheap%2520snapshot.heapsnapshot.json')).toBe(
+    'file:///workspace/heap%20snapshot.heapsnapshot',
+  )
 })
 
 test('formats strings as an indented JSON array sorted by Unicode character length', () => {
@@ -37,7 +54,7 @@ test('preserves quotes, backslashes, Unicode and control characters in JSON stri
 })
 
 test('rejects malformed strings URIs', () => {
-  expect(() => getHeapSnapshotSourceUri('heapnapshot-strings:///bad%ZZ')).toThrow('Invalid heap snapshot strings URI')
+  expect(() => getHeapSnapshotSourceUri('heapnapshot-strings:///bad%ZZ.json')).toThrow('Invalid heap snapshot strings URI')
   expect(() => getHeapSnapshotSourceUri('heapnapshot-strings:///')).toThrow('Invalid heap snapshot strings URI')
 })
 
