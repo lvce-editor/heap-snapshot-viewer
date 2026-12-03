@@ -1,6 +1,16 @@
-const heapSnapshots = Object.create(null)
+import type { ParsedHeapSnapshotData } from '../AnalyzeHeapSnapshot/AnalyzeHeapSnapshot.ts'
+import type { calculateRetainedSizes } from '../CalculateRetainedSizes/CalculateRetainedSizes.ts'
+import type { parseHeapSnapshotInternal } from '../ParseHeapSnapshotInternal/ParseHeapSnapshotInternal.ts'
 
-export const add = (id: number, state: any) => {
+type ParsedGraph = ParsedHeapSnapshotData &
+  ReturnType<typeof calculateRetainedSizes> &
+  Pick<ReturnType<typeof parseHeapSnapshotInternal>, 'firstEdgeIndexes'>
+
+export type HeapSnapshot = ParsedHeapSnapshotData | ParsedGraph
+
+const heapSnapshots: Record<number, HeapSnapshot> = Object.create(null)
+
+export const add = (id: number, state: HeapSnapshot) => {
   heapSnapshots[id] = state
 }
 

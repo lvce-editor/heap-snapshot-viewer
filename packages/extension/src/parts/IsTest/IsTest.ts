@@ -1,10 +1,3 @@
-const getIsTest = () => {
-  // @ts-ignore
-  if (typeof process === 'undefined') {
-    return false
-  }
-  // @ts-ignore
-  return process.env.NODE_ENV === 'test'
-}
+declare const process: { readonly env: { readonly NODE_ENV?: string } } | undefined
 
-export const isTest = getIsTest()
+export const isTest = typeof process !== 'undefined' && process.env.NODE_ENV === 'test'

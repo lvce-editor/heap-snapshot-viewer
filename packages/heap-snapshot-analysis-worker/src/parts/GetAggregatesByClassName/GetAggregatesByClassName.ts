@@ -3,7 +3,11 @@ import * as GetAggregatesByClassNameInternal from '../GetAggregatesByClassNameIn
 import * as HeapSnapshotState from '../HeapSnapshotState/HeapSnapshotState.ts'
 
 export const getAggregratesByClassName = (id: number): readonly Aggregate[] => {
-  const { dominatorsTree, nodeFields, nodes, nodeTypes, retainedSizes, strings } = HeapSnapshotState.get(id)
+  const snapshot = HeapSnapshotState.get(id)
+  if (!snapshot || !('dominatorsTree' in snapshot)) {
+    throw new Error(`Heap snapshot ${id} has not been analyzed`)
+  }
+  const { dominatorsTree, nodeFields, nodes, nodeTypes, retainedSizes, strings } = snapshot
   return GetAggregatesByClassNameInternal.getAggregratesByClassNameInternal(
     nodes,
     nodeFields,

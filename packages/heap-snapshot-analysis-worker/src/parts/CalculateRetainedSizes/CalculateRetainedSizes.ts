@@ -164,10 +164,12 @@ const buildDominatorTree = (
           break
         }
       }
-      if (newDominator !== noEntry && dominators[postOrderIndex] !== newDominator) {
-        dominators[postOrderIndex] = newDominator
-        changed = true
+      if (newDominator === noEntry || dominators[postOrderIndex] === newDominator) {
+        continue
       }
+
+      dominators[postOrderIndex] = newDominator
+      changed = true
     }
   }
 

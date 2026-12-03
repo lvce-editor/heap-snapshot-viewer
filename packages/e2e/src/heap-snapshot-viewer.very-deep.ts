@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'heap-snapshot-viewer.very-deep'
 
-export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const objectCount = 2500
   const nodes = [0, 0, 0, 1]
   const edges: number[] = []
@@ -26,7 +26,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/very-deep.heapsnapshot`
   await FileSystem.writeFile(uri, snapshot)
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   await Main.openUri(uri)
 
   const metadataValues = Locator('.HeapSnapshotMetadataValue')

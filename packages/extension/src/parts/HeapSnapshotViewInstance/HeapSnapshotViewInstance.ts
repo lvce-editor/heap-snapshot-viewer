@@ -148,7 +148,7 @@ export const createInstanceWithDependencies = async (
       }
       return render({
         ...state,
-        aggregates: FilterAggregates.filterAggregates([...state.aggregates], state.filterValue),
+        aggregates: FilterAggregates.filterAggregates(state.aggregates, state.filterValue),
       })
     },
     saveState(): HeapSnapshotSavedState {
