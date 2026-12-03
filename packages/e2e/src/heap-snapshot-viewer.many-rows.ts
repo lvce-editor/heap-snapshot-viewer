@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'heap-snapshot-viewer.many-rows'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const objectCount = 600
   const strings = ['(GC roots)']
   const nodes = [0, 0, 0, objectCount]
@@ -28,7 +28,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/many-rows.heapsnapshot`
   await FileSystem.writeFile(uri, snapshot)
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   await Main.openUri(uri)
 
   const constructors = Locator('.HeapSnapshotClassName')
@@ -38,14 +38,12 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   const nextPage = Locator('.HeapSnapshotPaginationButton[name="next-page"]')
   // eslint-disable-next-line e2e/no-direct-click -- This extension-local pagination button does not have a shared page object.
   await nextPage.click()
-  await Command.execute('Timeout.sleep', 200)
   await expect(constructors).toHaveCount(100)
   await expect(paginationLabel).toHaveText('Showing 501–600 of 600 constructors')
   const lastConstructor = constructors.nth(99)
   await expect(lastConstructor).toHaveText('Row0600')
   const filter = Locator('.HeapSnapshotFilterInput')
   await filter.type('Row0300')
-  await Command.execute('Timeout.sleep', 200)
   const filteredConstructors = Locator('.HeapSnapshotClassName')
   await expect(filteredConstructors).toHaveCount(1)
   await expect(filteredConstructors).toHaveText('Row0300')

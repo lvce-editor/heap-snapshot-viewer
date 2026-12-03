@@ -39,7 +39,7 @@ const state = {
 
 test('renders metadata, memory usage, sizes, and collapsed aggregate rows', () => {
   const dom = render(state)
-  const classNames = dom.flatMap((node) => (typeof node.className === 'string' ? [node.className] : []))
+  const classNames = dom.map((node) => node.className).filter((className) => typeof className === 'string')
 
   expect(dom[0]).toEqual({
     childCount: 3,

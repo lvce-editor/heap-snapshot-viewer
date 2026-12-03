@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'heap-snapshot-viewer.error-invalid-number'
 
-export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const snapshot = {
     edges: [0, 1, 4, 0, 2, 8],
     nodes: [0, 0, 0, 2, 1, 1, -5, 0, 1, 2, 3, 0],
@@ -19,7 +19,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/invalid-number.heapsnapshot`
   await FileSystem.writeFile(uri, JSON.stringify(snapshot))
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   await Main.openUri(uri)
 
   const errorMessage = Locator('.HeapSnapshotErrorMessage')

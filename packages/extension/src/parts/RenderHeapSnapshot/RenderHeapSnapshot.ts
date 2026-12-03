@@ -42,8 +42,8 @@ const flatten = (tree: TreeNode): readonly VirtualDomNode[] => {
   return [tree.node, ...tree.children.flatMap(flatten)]
 }
 
-const span = (className: string, value: string, properties: Readonly<Record<string, unknown>> = {}): TreeNode => {
-  return node(VirtualDomElements.Span, { ...properties, className }, [textNode(value)])
+const span = (className: string, value: string): TreeNode => {
+  return node(VirtualDomElements.Span, { className }, [textNode(value)])
 }
 
 const formatBytes = (bytes: number): string => {
@@ -366,9 +366,9 @@ export const render = (state: Readonly<HeapSnapshotViewState>): readonly Virtual
   ])
   const children = [
     header,
-    ...(state.view === 'statistics'
-      ? [renderStatistics(state.memoryByType, state.summary)]
-      : [renderMemoryByType(state.memoryByType, state.summary)]),
+    state.view === 'statistics'
+      ? renderStatistics(state.memoryByType, state.summary)
+      : renderMemoryByType(state.memoryByType, state.summary),
     ...(state.showTimings ? [renderTimings(state.timings)] : []),
     ...(pagination ? [pagination] : []),
     ...(state.view === 'constructors'

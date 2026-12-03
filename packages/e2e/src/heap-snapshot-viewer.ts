@@ -34,10 +34,10 @@ const basicHeapSnapshot = JSON.stringify({
   strings: ['(GC roots)', 'Widget', 'Controller', 'widget', 'controller', '', 'a', 'a', 'é', '😀', 'line\nbreak'],
 })
 
-export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/test with spaces.heapsnapshot`, basicHeapSnapshot)
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
 
   await Main.openUri(`${tmpDir}/test with spaces.heapsnapshot`)
 

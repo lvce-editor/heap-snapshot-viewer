@@ -2,15 +2,14 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'heap-snapshot-viewer.syntax'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const fixtureDir = await FileSystem.loadFixture(import.meta.resolve('../fixtures'))
   const heapSnapshot = await FileSystem.readFile(`${fixtureDir}/syntax.heapsnapshot`)
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/syntax.heapsnapshot`
   await FileSystem.writeFile(uri, heapSnapshot)
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
   await Main.openUri(uri)
-  await Command.execute('Timeout.sleep', 5000)
 
   const view = Locator('.HeapSnapshotView')
   await expect(view).toBeVisible()
