@@ -1,5 +1,5 @@
 import type { ViewContext } from '@lvce-editor/api'
-import { beforeEach, expect, jest, test } from '@jest/globals'
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import { HeapSnapshotValidationError } from '../src/parts/HeapSnapshotValidationError/HeapSnapshotValidationError.ts'
 import { createInstanceWithDependencies } from '../src/parts/HeapSnapshotViewInstance/HeapSnapshotViewInstance.ts'
 import * as ParsedHeapSnapshotCache from '../src/parts/ParsedHeapSnapshotCache/ParsedHeapSnapshotCache.ts'
@@ -88,13 +88,18 @@ const createLoadedInstance = async (
 ) => {
   const instance = await createInstanceWithDependencies(instanceContext, dependencies)
   for (let attempt = 0; attempt < 100 && 'loading' in instance.getComponentState(); attempt++) {
-    await new Promise<void>((resolve) => setTimeout(resolve, 0))
+    await jest.advanceTimersByTimeAsync(0)
   }
   return instance
 }
 
 beforeEach(() => {
+  jest.useFakeTimers()
   ParsedHeapSnapshotCache.clear()
+})
+
+afterEach(() => {
+  jest.useRealTimers()
 })
 
 test('reads the heap snapshot and delegates parsing to the parser worker', async () => {
@@ -315,7 +320,7 @@ test('renders parsing before a pending parse finishes and ignores completion aft
   expect(loadingDom.some((node) => node.role === 'status')).toBe(true)
   instance.dispose?.()
   resolveParsing(parsedHeapSnapshot)
-  await new Promise<void>((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
 
   expect(instance.getComponentState()).toEqual({ fileSize: heapSnapshot.length, loading: true })
   expect(requestRerender).toHaveBeenCalledTimes(1)
@@ -341,7 +346,7 @@ test('aborts parsing and releases ownership when a loading view is closed', asyn
   instance.dispose?.()
   expect(signal?.aborted).toBe(true)
   resolveParsing(parsedHeapSnapshot)
-  await new Promise<void>((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
   expect(instance.getComponentState()).toEqual({ fileSize: heapSnapshot.length, loading: true })
 })
 
@@ -362,7 +367,7 @@ test('shows a zero-byte file size while parsing is pending', async () => {
   expect(instance.getComponentState()).toEqual({ fileSize: 0, loading: true })
   expect(instance.render().some((node) => node.text === 'File size: 0 B')).toBe(true)
   resolveParsing(parsedHeapSnapshot)
-  await new Promise<void>((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
 })
 
 test('replaces the parsing state with results and requests a rerender', async () => {
@@ -385,7 +390,7 @@ test('replaces the parsing state with results and requests a rerender', async ()
   await started
   expect(instance.render().some((node) => node.text === `File size: ${heapSnapshot.length} B`)).toBe(true)
   resolveParsing(parsedHeapSnapshot)
-  await new Promise<void>((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
 
   expect(instance.getComponentState()).toMatchObject({ summary: parsedHeapSnapshot.summary })
   expect(requestRerender).toHaveBeenCalledTimes(2)
