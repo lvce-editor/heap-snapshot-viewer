@@ -1,4 +1,4 @@
-import { beforeEach, expect, jest, test } from '@jest/globals'
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import * as HeapSnapshotParserWorker from '../src/parts/HeapSnapshotParserWorker/HeapSnapshotParserWorker.ts'
 
 const invoke = jest.fn<(method: string, ...params: readonly unknown[]) => Promise<unknown>>()
@@ -12,6 +12,7 @@ const createRpc = jest.fn<
 >(async () => ({ dispose, invoke }))
 
 beforeEach(() => {
+  jest.useFakeTimers()
   jest.resetAllMocks()
   createRpc.mockImplementation(async ({ id }) => ({ dispose, invoke: id.endsWith('parser-worker') ? parserInvoke : invoke }))
   HeapSnapshotParserWorker.state.createRpc = createRpc
@@ -20,6 +21,10 @@ beforeEach(() => {
   HeapSnapshotParserWorker.state.ownerCount = 0
   HeapSnapshotParserWorker.state.operationCount = 0
   HeapSnapshotParserWorker.state.generation++
+})
+
+afterEach(() => {
+  jest.useRealTimers()
 })
 
 test('passes parsed typed data from the parser worker to a distinct analysis worker', async () => {
@@ -77,7 +82,7 @@ test('keeps shared workers alive until the final view releases its ownership', a
   expect(dispose).not.toHaveBeenCalled()
 
   releaseSecond()
-  await new Promise<void>((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
   expect(dispose).toHaveBeenCalledTimes(2)
   expect(HeapSnapshotParserWorker.state.parserRpcPromise).toBeUndefined()
   expect(HeapSnapshotParserWorker.state.analysisRpcPromise).toBeUndefined()
