@@ -27,16 +27,24 @@ fs.cpSync(join(extension, 'media'), join(root, 'dist', 'media'), {
   recursive: true,
 })
 
+const sourceMap = false
+
 await Promise.all([
   bundleJs(
     join(root, 'packages', 'heap-snapshot-parser-worker', 'src', 'heapSnapshotParserWorkerMain.ts'),
     join(root, 'dist', 'dist', 'heapSnapshotParserWorkerMain.js'),
+    sourceMap,
   ),
   bundleJs(
     join(root, 'packages', 'heap-snapshot-analysis-worker', 'src', 'heapSnapshotAnalysisWorkerMain.ts'),
     join(root, 'dist', 'dist', 'heapSnapshotAnalysisWorkerMain.js'),
+    sourceMap,
   ),
-  bundleJs(join(extension, 'src', 'heapSnapshotViewerMain.ts'), join(root, 'dist', 'dist', 'heapSnapshotViewerMain.js')),
+  bundleJs(
+    join(extension, 'src', 'heapSnapshotViewerMain.ts'),
+    join(root, 'dist', 'dist', 'heapSnapshotViewerMain.js'),
+    sourceMap,
+  ),
 ])
 
 await packageExtension({
