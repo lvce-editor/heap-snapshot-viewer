@@ -1,8 +1,10 @@
 import { getHeapSnapshotStrings } from '../HeapSnapshotParserWorker/HeapSnapshotParserWorker.ts'
 import { readHeapSnapshotBlob } from '../ReadHeapSnapshotBlob/ReadHeapSnapshotBlob.ts'
 
-const scheme = 'heapnapshot-strings'
-const prefix = `${scheme}:///`
+const scheme = 'heapsnapshot-strings'
+// Strings tabs saved before the scheme was spelled correctly still use this scheme.
+const legacyScheme = 'heapnapshot-strings'
+const acceptedSchemes = [scheme, legacyScheme]
 const documentExtension = '.json'
 const localFileUriPrefix = 'file:///'
 const localFilePathPrefix = 'file/'
@@ -12,11 +14,22 @@ export const createHeapSnapshotStringsUri = (sourceUri: string): string => {
   const sourcePath = sourceUri.startsWith(localFileUriPrefix)
     ? `${localFilePathPrefix}${sourceUri.slice(localFileUriPrefix.length)}`
     : `${otherSourcePathPrefix}${sourceUri}`
-  return `${prefix}${sourcePath}${documentExtension}`
+  return `${scheme}:///${sourcePath}${documentExtension}`
+}
+
+const getAcceptedPrefix = (uri: string): string | undefined => {
+  for (const acceptedScheme of acceptedSchemes) {
+    const prefix = `${acceptedScheme}:///`
+    if (uri.startsWith(prefix)) {
+      return prefix
+    }
+  }
+  return undefined
 }
 
 export const getHeapSnapshotSourceUri = (uri: string): string => {
-  if (!uri.startsWith(prefix) || !uri.endsWith(documentExtension)) {
+  const prefix = getAcceptedPrefix(uri)
+  if (prefix === undefined || !uri.endsWith(documentExtension)) {
     throw new Error('Invalid heap snapshot strings URI')
   }
   const sourcePath = uri.slice(prefix.length, -documentExtension.length)
@@ -66,8 +79,8 @@ export const formatHeapSnapshotStrings = (strings: readonly string[]): string =>
     2,
   )
 
-export const createHeapSnapshotStringsFileSystemProvider = () => ({
-  id: scheme,
+const createFileSystemProvider = (id: string) => ({
+  id,
   isReadonly: () => true,
   readFile: async (uri: string): Promise<string> => {
     const sourceUri = getHeapSnapshotSourceUri(uri)
@@ -76,3 +89,5 @@ export const createHeapSnapshotStringsFileSystemProvider = () => ({
     return formatHeapSnapshotStrings(strings)
   },
 })
+
+export const createHeapSnapshotStringsFileSystemProviders = () => acceptedSchemes.map(createFileSystemProvider)

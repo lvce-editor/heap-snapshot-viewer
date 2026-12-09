@@ -1,6 +1,6 @@
 import { expect, test } from '@jest/globals'
 import {
-  createHeapSnapshotStringsFileSystemProvider,
+  createHeapSnapshotStringsFileSystemProviders,
   createHeapSnapshotStringsUri,
   formatHeapSnapshotStrings,
   getHeapSnapshotSourceUri,
@@ -9,7 +9,7 @@ import {
 test('uses the original filename and path for local file URIs', () => {
   const sourceUri = 'file:///workspace/a path/heap%20snapshot?#1.heapsnapshot'
   const uri = createHeapSnapshotStringsUri(sourceUri)
-  expect(uri).toBe('heapnapshot-strings:///file/workspace/a path/heap%20snapshot?#1.heapsnapshot.json')
+  expect(uri).toBe('heapsnapshot-strings:///file/workspace/a path/heap%20snapshot?#1.heapsnapshot.json')
   expect(getHeapSnapshotSourceUri(uri)).toBe(sourceUri)
 })
 
@@ -25,6 +25,18 @@ test.each([
 test('decodes an older saved strings URI', () => {
   expect(getHeapSnapshotSourceUri('heapnapshot-strings:///file%3A%2F%2F%2Fworkspace%2Fheap%2520snapshot.heapsnapshot.json')).toBe(
     'file:///workspace/heap%20snapshot.heapsnapshot',
+  )
+})
+
+test('decodes a saved readable strings URI with the legacy scheme', () => {
+  expect(getHeapSnapshotSourceUri('heapnapshot-strings:///file/workspace/a.heapsnapshot.json')).toBe(
+    'file:///workspace/a.heapsnapshot',
+  )
+})
+
+test('uses the readable path for file URIs without an encoded source URI', () => {
+  expect(createHeapSnapshotStringsUri('file:///home/simon/Downloads/X.heapsnapshot')).toBe(
+    'heapsnapshot-strings:///file/home/simon/Downloads/X.heapsnapshot.json',
   )
 })
 
@@ -54,8 +66,12 @@ test('preserves quotes, backslashes, Unicode and control characters in JSON stri
 })
 
 test('rejects malformed strings URIs', () => {
+  expect(() => getHeapSnapshotSourceUri('heapsnapshot-strings:///bad%ZZ.json')).toThrow('Invalid heap snapshot strings URI')
+  expect(() => getHeapSnapshotSourceUri('heapsnapshot-strings:///')).toThrow('Invalid heap snapshot strings URI')
+  expect(() => getHeapSnapshotSourceUri('heapsnapshot-strings:///file/workspace/a.heapsnapshot')).toThrow(
+    'Invalid heap snapshot strings URI',
+  )
   expect(() => getHeapSnapshotSourceUri('heapnapshot-strings:///bad%ZZ.json')).toThrow('Invalid heap snapshot strings URI')
-  expect(() => getHeapSnapshotSourceUri('heapnapshot-strings:///')).toThrow('Invalid heap snapshot strings URI')
 })
 
 test('does not mutate the source string table', () => {
@@ -64,10 +80,13 @@ test('does not mutate the source string table', () => {
   expect(strings).toEqual(['longer', '', 'a'])
 })
 
-test('provider is read-only and exposes no file or directory mutation methods', () => {
-  const provider = createHeapSnapshotStringsFileSystemProvider()
-  expect(provider.isReadonly()).toBe(true)
-  for (const method of ['writeFile', 'mkdir', 'remove', 'rename']) {
-    expect(provider).not.toHaveProperty(method)
+test('providers are read-only and expose no file or directory mutation methods', () => {
+  const providers = createHeapSnapshotStringsFileSystemProviders()
+  expect(providers.map((provider) => provider.id)).toEqual(['heapsnapshot-strings', 'heapnapshot-strings'])
+  for (const provider of providers) {
+    expect(provider.isReadonly()).toBe(true)
+    for (const method of ['writeFile', 'mkdir', 'remove', 'rename']) {
+      expect(provider).not.toHaveProperty(method)
+    }
   }
 })
