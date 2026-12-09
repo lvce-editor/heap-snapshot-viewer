@@ -178,6 +178,14 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await expect(lastStringRow).toHaveText('  "line\\nbreak"')
 
   await Main.closeAllEditors()
+  // The harness file system is virtual, so the source is opened by path under the new scheme.
+  await Main.openUri(`heapsnapshot-strings:///uri/${sourceUri}.json`)
+  await expect(editor).toBeVisible()
+  await expect(stringRows).toHaveCount(13)
+  const directFirstStringRow = stringRows.nth(1)
+  await expect(directFirstStringRow).toHaveText('  "",')
+
+  await Main.closeAllEditors()
   const malformedUri = `${tmpDir}/malformed.heapsnapshot`
   await FileSystem.writeFile(malformedUri, 'not json')
   await Main.openUri(`heapnapshot-strings:///${encodeURIComponent(malformedUri)}.json`)

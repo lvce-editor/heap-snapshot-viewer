@@ -1,6 +1,6 @@
 import { activate as activateExtensionApi, registerFileSystemProvider, registerView } from '@lvce-editor/api'
 import { dispose as disposeHeapSnapshotParserWorker } from '../HeapSnapshotParserWorker/HeapSnapshotParserWorker.ts'
-import { createHeapSnapshotStringsFileSystemProvider } from '../HeapSnapshotStrings/HeapSnapshotStrings.ts'
+import { createHeapSnapshotStringsFileSystemProviders } from '../HeapSnapshotStrings/HeapSnapshotStrings.ts'
 import { view } from '../HeapSnapshotView/HeapSnapshotView.ts'
 
 const state = {
@@ -13,7 +13,9 @@ export const activate = async (): Promise<void> => {
   }
   state.isActivated = true
   await activateExtensionApi()
-  registerFileSystemProvider(createHeapSnapshotStringsFileSystemProvider())
+  for (const provider of createHeapSnapshotStringsFileSystemProviders()) {
+    registerFileSystemProvider(provider)
+  }
   registerView(view)
 }
 
