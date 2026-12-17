@@ -114,7 +114,7 @@ export const getAggregratesByClassNameInternal = (
   const nodeCount = nodes.length / nodeFieldCount
   const classIds = new Uint32Array(nodeCount)
   const classIdMap: Record<string, number> = Object.create(null)
-  const aggregateMap: Record<string, MutableAggregate> = Object.create(null)
+  const aggregateMap: Record<string, MutableAggregate | undefined> = Object.create(null)
   const aggregates: MutableAggregate[] = []
 
   for (let nodeOrdinal = 0; nodeOrdinal < nodeCount; nodeOrdinal++) {

@@ -109,7 +109,9 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await expect(filteredConstructors).toHaveCount(1)
   await expect(filteredConstructors).toHaveText('Controller')
 
-  const statisticsTab = Locator('.HeapSnapshotViewTab').nth(1)
+  const viewTabs = Locator('.HeapSnapshotViewTab')
+  await expect(viewTabs).toHaveCount(3)
+  const statisticsTab = viewTabs.nth(1)
   // eslint-disable-next-line e2e/no-direct-click -- The view selector is extension-local and has no shared page object.
   await statisticsTab.click()
   const statistics = Locator('.HeapSnapshotStatistics')
@@ -126,13 +128,15 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await expect(donutName).toHaveText('Objects')
   await expect(constructorTable).toHaveCount(0)
 
-  const constructorsTab = Locator('.HeapSnapshotViewTab').nth(0)
+  await expect(viewTabs).toHaveCount(3)
+  const constructorsTab = viewTabs.nth(0)
   // eslint-disable-next-line e2e/no-direct-click -- The view selector is extension-local and has no shared page object.
   await constructorsTab.click()
   await expect(constructorTable).toBeVisible()
   await expect(filteredConstructors).toHaveCount(1)
 
-  const stringsTab = Locator('.HeapSnapshotViewTab').nth(2)
+  await expect(viewTabs).toHaveCount(3)
+  const stringsTab = viewTabs.nth(2)
   // eslint-disable-next-line e2e/no-direct-click -- The view selector is extension-local and has no shared page object.
   await stringsTab.click()
   const stringsEditorTab = Locator('.MainTabSelected .TabTitle')

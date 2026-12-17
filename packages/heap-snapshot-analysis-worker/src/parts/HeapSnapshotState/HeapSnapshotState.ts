@@ -8,13 +8,13 @@ type ParsedGraph = ParsedHeapSnapshotData &
 
 export type HeapSnapshot = ParsedHeapSnapshotData | ParsedGraph
 
-const heapSnapshots: Record<number, HeapSnapshot> = Object.create(null)
+const heapSnapshots: Record<number, HeapSnapshot | undefined> = Object.create(null)
 
 export const add = (id: number, state: HeapSnapshot) => {
   heapSnapshots[id] = state
 }
 
-export const get = (id: number) => {
+export const get = (id: number): HeapSnapshot | undefined => {
   return heapSnapshots[id]
 }
 

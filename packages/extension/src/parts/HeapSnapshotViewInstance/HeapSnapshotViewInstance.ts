@@ -36,7 +36,9 @@ export interface HeapSnapshotViewState {
 export type HeapSnapshotComponentState =
   HeapSnapshotViewState | { readonly errorMessage: string } | { readonly fileSize?: number; readonly loading: true }
 
-interface HeapSnapshotViewContext extends ViewContext {
+// requestRerender can be missing at runtime (e.g. contexts created without a renderer), so keep it optional.
+interface HeapSnapshotViewContext extends Omit<ViewContext, 'requestRerender'> {
+  readonly requestRerender?: ViewContext['requestRerender']
   readonly uri?: string
 }
 
@@ -181,6 +183,7 @@ export const createInstanceWithDependencies = async (
       } catch {
         // The view may have been closed while processing was in progress.
       }
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- dispose() can set disposed while requestRerender is pending; TS does not track that
       if (disposed) {
         return
       }
@@ -188,6 +191,7 @@ export const createInstanceWithDependencies = async (
       const fingerprint = await getFingerprint(blob)
       const cached = fingerprint ? ParsedHeapSnapshotCache.get(uri, fingerprint) : undefined
       const parsed = cached ?? (await dependencies.parseHeapSnapshot(blob, abortController.signal))
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- dispose() can set disposed while parseHeapSnapshot is pending; TS does not track that
       if (disposed) {
         return
       }
