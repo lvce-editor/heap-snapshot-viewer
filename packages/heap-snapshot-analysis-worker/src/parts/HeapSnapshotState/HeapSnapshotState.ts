@@ -18,6 +18,14 @@ export const get = (id: number): HeapSnapshot | undefined => {
   return heapSnapshots[id]
 }
 
+export const getOrThrow = (id: number): HeapSnapshot => {
+  const snapshot = heapSnapshots[id]
+  if (!snapshot) {
+    throw new Error(`Heap snapshot ${id} not found`)
+  }
+  return snapshot
+}
+
 export const remove = (id: number) => {
   delete heapSnapshots[id]
 }

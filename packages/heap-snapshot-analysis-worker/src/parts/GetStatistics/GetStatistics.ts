@@ -3,7 +3,7 @@ import * as GetStatisticsInternal from '../GetStatisticsInternal/GetStatisticsIn
 import * as HeapSnapshotState from '../HeapSnapshotState/HeapSnapshotState.ts'
 
 export const getStatistics = (id: number): Statistics => {
-  const { nodeFields, nodes, nodeTypes } = HeapSnapshotState.get(id)
+  const { nodeFields, nodes, nodeTypes } = HeapSnapshotState.getOrThrow(id)
   const statistics = GetStatisticsInternal.getStatisicsInternal(nodes, nodeFields, nodeTypes)
   return statistics
 }

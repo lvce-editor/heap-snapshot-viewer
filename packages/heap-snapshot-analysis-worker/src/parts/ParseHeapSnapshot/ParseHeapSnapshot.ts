@@ -4,7 +4,7 @@ import * as ParseHeapSnapshotInternal from '../ParseHeapSnapshotInternal/ParseHe
 
 export const parseHeapSnapshot = (id: number) => {
   const { edgeFields, edges, edgeTypes, nodeFields, nodes, nodeTypes, rootNodeIndex, snapshotSize, strings } =
-    HeapSnapshotState.get(id)
+    HeapSnapshotState.getOrThrow(id)
   const { firstEdgeIndexes } = ParseHeapSnapshotInternal.parseHeapSnapshotInternal(
     nodes,
     nodeFields,
