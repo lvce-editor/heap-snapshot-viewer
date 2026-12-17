@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'heap-snapshot-viewer.many-rows'
 
-export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const objectCount = 600
   const strings = ['(GC roots)']
   const nodes = [0, 0, 0, objectCount]
@@ -28,7 +28,8 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/many-rows.heapsnapshot`
   await FileSystem.writeFile(uri, snapshot)
-  await Workspace.setUri(tmpDir)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  await Command.execute('Workspace.setUri', tmpDir)
   await Main.openUri(uri)
 
   const constructors = Locator('.HeapSnapshotClassName')

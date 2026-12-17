@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'heap-snapshot-viewer.empty-snapshot'
 
-export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const snapshot = JSON.stringify({
     edges: [],
     nodes: [0, 0, 0, 0],
@@ -19,7 +19,8 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/root-only.heapsnapshot`
   await FileSystem.writeFile(uri, snapshot)
-  await Workspace.setUri(tmpDir)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright has no typed Workspace.setUri
+  await Command.execute('Workspace.setUri', tmpDir)
   await Main.openUri(uri)
 
   const view = Locator('.HeapSnapshotView')
