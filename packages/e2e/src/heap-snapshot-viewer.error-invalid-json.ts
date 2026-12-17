@@ -2,11 +2,11 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'heap-snapshot-viewer.error-invalid-json'
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/invalid-json.heapsnapshot`
   await FileSystem.writeFile(uri, '{ "snapshot": ')
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
 
   const errorMessage = Locator('.HeapSnapshotErrorMessage')
