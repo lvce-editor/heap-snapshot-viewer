@@ -1,4 +1,5 @@
 import type { ViewContext } from '@lvce-editor/api'
+import type { VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import { HeapSnapshotValidationError } from '../src/parts/HeapSnapshotValidationError/HeapSnapshotValidationError.ts'
 import { createInstanceWithDependencies } from '../src/parts/HeapSnapshotViewInstance/HeapSnapshotViewInstance.ts'
@@ -93,6 +94,14 @@ const createLoadedInstance = async (
   return instance
 }
 
+const renderNodes = (instance: { readonly render: () => unknown }): readonly VirtualDomNode[] => {
+  const result = instance.render()
+  if (!Array.isArray(result)) {
+    throw new TypeError('expected virtual dom')
+  }
+  return result
+}
+
 beforeEach(() => {
   jest.useFakeTimers()
   ParsedHeapSnapshotCache.clear()
@@ -115,7 +124,7 @@ test('reads the heap snapshot and delegates parsing to the parser worker', async
 
   expect(readFileAsBlob).toHaveBeenCalledWith('/workspace/test.heapsnapshot')
   expect(parseHeapSnapshot).toHaveBeenCalledWith(expect.any(Blob), expect.any(AbortSignal))
-  const dom = instance.render()
+  const dom = renderNodes(instance)
   expect(dom.some((node) => node.text === 'Widget')).toBe(true)
   expect(dom.some((node) => node.text === 'Controller')).toBe(true)
   expect(dom.some((node) => node.text === 'Nodes')).toBe(true)
@@ -139,7 +148,7 @@ test('filters aggregates and saves lightweight view state', async () => {
     value: 'widget',
   })
 
-  const dom = instance.render()
+  const dom = renderNodes(instance)
   expect(dom.some((node) => node.text === 'Widget')).toBe(true)
   expect(dom.some((node) => node.text === 'Controller')).toBe(false)
   expect(instance.saveState()).toEqual({
@@ -161,10 +170,10 @@ test('switches to statistics and back without reparsing, and saves the selected 
   })
 
   await instance.handleEvent?.({ name: 'view:statistics', type: 'click' })
-  expect(instance.render().some((node) => node.className === 'HeapSnapshotDonut')).toBe(true)
-  expect(instance.render().some((node) => node.className === 'HeapSnapshotTable')).toBe(false)
+  expect(renderNodes(instance).some((node) => node.className === 'HeapSnapshotDonut')).toBe(true)
+  expect(renderNodes(instance).some((node) => node.className === 'HeapSnapshotTable')).toBe(false)
   await instance.handleEvent?.({ name: 'view:constructors', type: 'click' })
-  expect(instance.render().some((node) => node.className === 'HeapSnapshotTable')).toBe(true)
+  expect(renderNodes(instance).some((node) => node.className === 'HeapSnapshotTable')).toBe(true)
   expect(parseHeapSnapshot).toHaveBeenCalledTimes(1)
   expect(instance.saveState()).toMatchObject({ view: 'constructors' })
 })
@@ -202,14 +211,14 @@ test('reads the timing preference and expands aggregate details', async () => {
   })
 
   expect(getPreference).toHaveBeenCalledWith('heapSnapshotViewer.showTimings')
-  expect(instance.render().some((node) => node.text === 'Processing timings')).toBe(true)
+  expect(renderNodes(instance).some((node) => node.text === 'Processing timings')).toBe(true)
 
   await instance.handleEvent?.({
     name: 'toggle-aggregate:Widget',
     type: 'click',
   })
 
-  const dom = instance.render()
+  const dom = renderNodes(instance)
   expect(dom.some((node) => node.text === 'Average shallow')).toBe(true)
   instance.dispose?.()
 })
@@ -224,7 +233,7 @@ test('renders validation errors returned by the parser worker', async () => {
     readFileAsBlob: async () => new Blob(['not json']),
   })
 
-  expect(instance.render().some((node) => node.text === 'The file is not valid JSON.')).toBe(true)
+  expect(renderNodes(instance).some((node) => node.text === 'The file is not valid JSON.')).toBe(true)
 })
 
 test('renders file system errors without describing valid data as inconsistent', async () => {
@@ -237,7 +246,7 @@ test('renders file system errors without describing valid data as inconsistent',
     },
   })
 
-  expect(instance.render().some((node) => node.text === 'path must be a valid file uri')).toBe(true)
+  expect(renderNodes(instance).some((node) => node.text === 'path must be a valid file uri')).toBe(true)
 })
 
 test('moves between bounded aggregate pages and resets the page when filtering', async () => {
@@ -255,16 +264,16 @@ test('moves between bounded aggregate pages and resets the page when filtering',
     readFileAsBlob: async () => new Blob([heapSnapshot]),
   })
 
-  expect(instance.render().filter((node) => node.className === 'HeapSnapshotClassName')).toHaveLength(500)
+  expect(renderNodes(instance).filter((node) => node.className === 'HeapSnapshotClassName')).toHaveLength(500)
 
   await instance.handleEvent?.({ name: 'next-page', type: 'click' })
 
-  expect(instance.render().filter((node) => node.className === 'HeapSnapshotClassName')).toHaveLength(1)
-  expect(instance.render().some((node) => node.text === 'Class500')).toBe(true)
+  expect(renderNodes(instance).filter((node) => node.className === 'HeapSnapshotClassName')).toHaveLength(1)
+  expect(renderNodes(instance).some((node) => node.text === 'Class500')).toBe(true)
 
   await instance.handleEvent?.({ name: 'filter', type: 'input', value: 'Class0' })
 
-  expect(instance.render().some((node) => node.text === 'Class0')).toBe(true)
+  expect(renderNodes(instance).some((node) => node.text === 'Class0')).toBe(true)
 })
 
 test('component state exposes parsed data and edits the live filter', async () => {
@@ -276,10 +285,45 @@ test('component state exposes parsed data and edits the live filter', async () =
   })
   expect(instance.getComponentState()).toMatchObject({ summary: parsedHeapSnapshot.summary })
   instance.setComponentState({ ...instance.getComponentState(), filterValue: 'Widget' })
-  expect(JSON.stringify(instance.render())).toContain('Widget')
-  expect(JSON.stringify(instance.render())).not.toContain('Controller')
+  expect(JSON.stringify(renderNodes(instance))).toContain('Widget')
+  expect(JSON.stringify(renderNodes(instance))).not.toContain('Controller')
   await instance.handleEvent?.({ name: 'filter', type: 'input', value: 'Controller' })
   expect(instance.getComponentState()).toMatchObject({ filterValue: 'Controller' })
+})
+
+test('returns the standard file not found error when the heap snapshot does not exist', async () => {
+  const instance = await createLoadedInstance(context, {
+    getPreference: async () => false,
+    now: () => 0,
+    parseHeapSnapshot: async () => parsedHeapSnapshot,
+    readFileAsBlob: async () => {
+      throw Object.assign(new Error("File not found: '/workspace/test.heapsnapshot'"), { code: 'ENOENT' })
+    },
+  })
+
+  expect(instance.getComponentState()).toEqual({ fileNotFound: true })
+  expect(instance.render()).toEqual({
+    subType: 'file-not-found',
+    type: 'error',
+    uri: '/workspace/test.heapsnapshot',
+  })
+})
+
+test('detects file not found errors by message when the error code is not available', async () => {
+  const instance = await createLoadedInstance(context, {
+    getPreference: async () => false,
+    now: () => 0,
+    parseHeapSnapshot: async () => parsedHeapSnapshot,
+    readFileAsBlob: async () => {
+      throw new Error("Failed to read file: File not found: '/workspace/test.heapsnapshot'")
+    },
+  })
+
+  expect(instance.render()).toEqual({
+    subType: 'file-not-found',
+    type: 'error',
+    uri: '/workspace/test.heapsnapshot',
+  })
 })
 
 test('component state is available for a heap snapshot error', async () => {
@@ -293,7 +337,7 @@ test('component state is available for a heap snapshot error', async () => {
   })
   expect(instance.getComponentState()).toEqual({ errorMessage: 'Missing file' })
   instance.setComponentState({ errorMessage: 'Inspector error' })
-  expect(JSON.stringify(instance.render())).toContain('Inspector error')
+  expect(JSON.stringify(renderNodes(instance))).toContain('Inspector error')
 })
 
 test('renders parsing before a pending parse finishes and ignores completion after disposal', async () => {
@@ -314,7 +358,7 @@ test('renders parsing before a pending parse finishes and ignores completion aft
   )
 
   await started
-  const loadingDom = instance.render()
+  const loadingDom = renderNodes(instance)
   expect(loadingDom.some((node) => node.text === 'Parsing Heapsnapshot…')).toBe(true)
   expect(loadingDom.some((node) => node.text === `File size: ${heapSnapshot.length} B`)).toBe(true)
   expect(loadingDom.some((node) => node.role === 'status')).toBe(true)
@@ -365,7 +409,7 @@ test('shows a zero-byte file size while parsing is pending', async () => {
 
   await started
   expect(instance.getComponentState()).toEqual({ fileSize: 0, loading: true })
-  expect(instance.render().some((node) => node.text === 'File size: 0 B')).toBe(true)
+  expect(renderNodes(instance).some((node) => node.text === 'File size: 0 B')).toBe(true)
   resolveParsing(parsedHeapSnapshot)
   await jest.advanceTimersByTimeAsync(0)
 })
@@ -388,7 +432,7 @@ test('replaces the parsing state with results and requests a rerender', async ()
   )
 
   await started
-  expect(instance.render().some((node) => node.text === `File size: ${heapSnapshot.length} B`)).toBe(true)
+  expect(renderNodes(instance).some((node) => node.text === `File size: ${heapSnapshot.length} B`)).toBe(true)
   resolveParsing(parsedHeapSnapshot)
   await jest.advanceTimersByTimeAsync(0)
 

@@ -1,10 +1,10 @@
-import type { VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import {
   executeCommand,
   getPreference,
   showNotification,
   type ViewContext,
   type ViewEvent,
+  type ViewRenderOutput,
   type VirtualDomViewInstance,
 } from '@lvce-editor/api'
 import type {
@@ -17,6 +17,7 @@ import type {
 import * as FilterAggregates from '../FilterAggregates/FilterAggregates.ts'
 import { acquire as acquireHeapSnapshotWorkers, parseHeapSnapshot } from '../HeapSnapshotParserWorker/HeapSnapshotParserWorker.ts'
 import { createHeapSnapshotStringsUri } from '../HeapSnapshotStrings/HeapSnapshotStrings.ts'
+import { isFileNotFoundError } from '../IsFileNotFoundError/IsFileNotFoundError.ts'
 import * as ParsedHeapSnapshotCache from '../ParsedHeapSnapshotCache/ParsedHeapSnapshotCache.ts'
 import { readHeapSnapshotBlob } from '../ReadHeapSnapshotBlob/ReadHeapSnapshotBlob.ts'
 import { render, renderError, renderLoading } from '../RenderHeapSnapshot/RenderHeapSnapshot.ts'
@@ -34,7 +35,10 @@ export interface HeapSnapshotViewState {
 }
 
 export type HeapSnapshotComponentState =
-  HeapSnapshotViewState | { readonly errorMessage: string } | { readonly fileSize?: number; readonly loading: true }
+  | HeapSnapshotViewState
+  | { readonly errorMessage: string }
+  | { readonly fileNotFound: true }
+  | { readonly fileSize?: number; readonly loading: true }
 
 // requestRerender can be missing at runtime (e.g. contexts created without a renderer), so keep it optional.
 interface HeapSnapshotViewContext extends Omit<ViewContext, 'requestRerender'> {
@@ -50,7 +54,7 @@ interface HeapSnapshotSavedState {
 
 export interface HeapSnapshotViewInstance extends VirtualDomViewInstance {
   readonly getComponentState: () => HeapSnapshotComponentState
-  readonly render: () => readonly VirtualDomNode[]
+  readonly render: () => ViewRenderOutput
   readonly saveState: () => HeapSnapshotSavedState
   readonly setComponentState: (state: HeapSnapshotComponentState) => void
 }
@@ -141,9 +145,17 @@ export const createInstanceWithDependencies = async (
     getComponentState(): HeapSnapshotComponentState {
       return state
     },
-    render(): readonly VirtualDomNode[] {
+    render(): ViewRenderOutput {
       if ('loading' in state) {
         return renderLoading(state.fileSize)
+      }
+      if ('fileNotFound' in state) {
+        // Use the editor's standard file not found ui instead of a custom one.
+        return {
+          subType: 'file-not-found',
+          type: 'error',
+          uri,
+        }
       }
       if ('errorMessage' in state) {
         return renderError(state.errorMessage)
@@ -210,7 +222,9 @@ export const createInstanceWithDependencies = async (
         view: getView(savedState),
       }
     } catch (error) {
-      if (!disposed) {
+      if (!disposed && isFileNotFoundError(error)) {
+        state = { fileNotFound: true }
+      } else if (!disposed) {
         state = {
           errorMessage:
             error instanceof Error ? error.message : 'The heap snapshot could not be processed because its data is inconsistent.',
