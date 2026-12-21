@@ -35,9 +35,9 @@ test('parseHeapSnapshotInternalEdges', () => {
       [0, 0, 0],
     ].flat(),
   )
-  expect(ParseHeapSnapshotInternal.parseHeapSnapshotInternal(nodes, nodeFields, nodeTypes, edges, edgeFields, edgeTypes)).toEqual(
-    {
-      firstEdgeIndexes: new Uint32Array([0, 6]),
-    },
-  )
+  expect(
+    ParseHeapSnapshotInternal.parseHeapSnapshotInternal(nodes, nodeFields, nodeTypes, edges, edgeFields, edgeTypes),
+  ).toStrictEqual({
+    firstEdgeIndexes: new Uint32Array([0, 6]),
+  })
 })

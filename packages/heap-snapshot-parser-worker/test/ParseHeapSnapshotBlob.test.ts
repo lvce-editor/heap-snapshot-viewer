@@ -26,14 +26,14 @@ test('parses a Blob into typed arrays and metadata without analysis', async () =
   }
   expect(result.value.nodes).toBeInstanceOf(Uint32Array)
   expect(result.value.edges).toBeInstanceOf(Uint32Array)
-  expect([...result.value.nodes]).toEqual(snapshot.nodes)
-  expect([...result.value.edges]).toEqual(snapshot.edges)
-  expect(result.value.strings).toEqual(snapshot.strings)
+  expect([...result.value.nodes]).toStrictEqual(snapshot.nodes)
+  expect([...result.value.edges]).toStrictEqual(snapshot.edges)
+  expect(result.value.strings).toStrictEqual(snapshot.strings)
   expect(result.value.snapshotSize).toBe(blob.size)
 })
 
 test('returns malformed input as a validation error', async () => {
-  await expect(parseHeapSnapshotBlob(new Blob(['not json']))).resolves.toEqual({
+  await expect(parseHeapSnapshotBlob(new Blob(['not json']))).resolves.toStrictEqual({
     message: 'The file is not valid JSON. Check the file contents and try again.',
     type: 'validation-error',
   })
@@ -42,5 +42,5 @@ test('returns malformed input as a validation error', async () => {
 test('returns the snapshot string table through the get strings command', async () => {
   const blob = new Blob([JSON.stringify(snapshot)])
   const strings = await getHeapSnapshotStrings(blob)
-  expect(strings).toEqual(snapshot.strings)
+  expect(strings).toStrictEqual(snapshot.strings)
 })

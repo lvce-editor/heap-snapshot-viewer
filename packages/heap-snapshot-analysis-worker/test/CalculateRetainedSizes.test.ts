@@ -22,8 +22,8 @@ test('calculates retained sizes for a chain', () => {
     0,
   )
 
-  expect(result.dominatorsTree).toEqual(new Uint32Array([0, 0, 1]))
-  expect(result.retainedSizes).toEqual(new Float64Array([30, 30, 20]))
+  expect(result.dominatorsTree).toStrictEqual(new Uint32Array([0, 0, 1]))
+  expect(result.retainedSizes).toStrictEqual(new Float64Array([30, 30, 20]))
 })
 
 test('does not retain a node that is reachable through another branch', () => {
@@ -39,8 +39,8 @@ test('does not retain a node that is reachable through another branch', () => {
     0,
   )
 
-  expect(result.dominatorsTree).toEqual(new Uint32Array([0, 0, 0, 0]))
-  expect(result.retainedSizes).toEqual(new Float64Array([35, 10, 5, 20]))
+  expect(result.dominatorsTree).toStrictEqual(new Uint32Array([0, 0, 0, 0]))
+  expect(result.retainedSizes).toStrictEqual(new Float64Array([35, 10, 5, 20]))
 })
 
 test('does not treat weak edges as retaining references', () => {
@@ -56,6 +56,6 @@ test('does not treat weak edges as retaining references', () => {
     0,
   )
 
-  expect(result.dominatorsTree).toEqual(new Uint32Array([0, 0, 0]))
-  expect(result.retainedSizes).toEqual(new Float64Array([30, 10, 20]))
+  expect(result.dominatorsTree).toStrictEqual(new Uint32Array([0, 0, 0]))
+  expect(result.retainedSizes).toStrictEqual(new Float64Array([30, 10, 20]))
 })
