@@ -21,18 +21,18 @@ test('analyzes parsed typed arrays into render-ready data', () => {
     now: () => time++,
   })
 
-  expect(parsed.aggregates).toEqual([
+  expect(parsed.aggregates).toStrictEqual([
     { count: 1, name: 'Widget', retainedSize: 5, shallowSize: 5, type: 'object' },
     { count: 1, name: 'Controller', retainedSize: 3, shallowSize: 3, type: 'object' },
   ])
-  expect(parsed.memoryByType).toEqual([{ name: 'Objects', size: 8 }])
-  expect(parsed.summary).toEqual({
+  expect(parsed.memoryByType).toStrictEqual([{ name: 'Objects', size: 8 }])
+  expect(parsed.summary).toStrictEqual({
     edgeCount: 2,
     nodeCount: 3,
     snapshotSize: 123,
     totalShallowSize: 8,
   })
-  expect(parsed.timings).toEqual([
+  expect(parsed.timings).toStrictEqual([
     { name: 'parse', time: 1 },
     { name: 'statistics', time: 1 },
     { name: 'aggregates', time: 1 },
@@ -56,8 +56,8 @@ test('groups sizes after hidden ownership transfers match constructor aggregates
   )
 
   expect(parsed.aggregates).toContainEqual({ count: 1, name: 'Widget', retainedSize: 30, shallowSize: 30, type: 'object' })
-  expect(parsed.memoryByType).toEqual([{ name: 'Objects', size: 30 }])
-  expect(parsed.summary).toEqual({ edgeCount: 2, nodeCount: 3, snapshotSize: 456, totalShallowSize: 30 })
+  expect(parsed.memoryByType).toStrictEqual([{ name: 'Objects', size: 30 }])
+  expect(parsed.summary).toStrictEqual({ edgeCount: 2, nodeCount: 3, snapshotSize: 456, totalShallowSize: 30 })
 })
 
 test('cleans up analysis state after each snapshot', () => {

@@ -31,7 +31,7 @@ test('exclude zero size node', () => {
       new Float64Array([0]),
       new Uint32Array([0]),
     ),
-  ).toEqual([])
+  ).toStrictEqual([])
 })
 
 test('regexp node', () => {
@@ -46,7 +46,7 @@ test('regexp node', () => {
       new Float64Array([1]),
       new Uint32Array([0]),
     ),
-  ).toEqual([
+  ).toStrictEqual([
     {
       count: 1,
       name: 'RegExp',
@@ -75,7 +75,7 @@ test('does not double count retained size for nested instances of the same class
       new Float64Array([15, 15, 5]),
       new Uint32Array([0, 0, 1]),
     ),
-  ).toEqual([
+  ).toStrictEqual([
     {
       count: 2,
       name: 'Widget',
@@ -103,7 +103,7 @@ test('aggregates object names that shadow object prototype properties', () => {
       new Float64Array([15, 15, 5]),
       new Uint32Array([0, 0, 1]),
     ),
-  ).toEqual([
+  ).toStrictEqual([
     {
       count: 2,
       name: '__proto__',

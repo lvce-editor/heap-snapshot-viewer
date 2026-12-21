@@ -151,7 +151,7 @@ test('filters aggregates and saves lightweight view state', async () => {
   const dom = renderNodes(instance)
   expect(dom.some((node) => node.text === 'Widget')).toBe(true)
   expect(dom.some((node) => node.text === 'Controller')).toBe(false)
-  expect(instance.saveState()).toEqual({
+  expect(instance.saveState()).toStrictEqual({
     filterValue: 'widget',
     uri: '/workspace/test.heapsnapshot',
     view: 'constructors',
@@ -301,8 +301,8 @@ test('returns the standard file not found error when the heap snapshot does not 
     },
   })
 
-  expect(instance.getComponentState()).toEqual({ fileNotFound: true })
-  expect(instance.render()).toEqual({
+  expect(instance.getComponentState()).toStrictEqual({ fileNotFound: true })
+  expect(instance.render()).toStrictEqual({
     subType: 'file-not-found',
     type: 'error',
     uri: '/workspace/test.heapsnapshot',
@@ -319,7 +319,7 @@ test('detects file not found errors by message when the error code is not availa
     },
   })
 
-  expect(instance.render()).toEqual({
+  expect(instance.render()).toStrictEqual({
     subType: 'file-not-found',
     type: 'error',
     uri: '/workspace/test.heapsnapshot',
@@ -335,7 +335,7 @@ test('component state is available for a heap snapshot error', async () => {
       throw new Error('Missing file')
     },
   })
-  expect(instance.getComponentState()).toEqual({ errorMessage: 'Missing file' })
+  expect(instance.getComponentState()).toStrictEqual({ errorMessage: 'Missing file' })
   instance.setComponentState({ errorMessage: 'Inspector error' })
   expect(JSON.stringify(renderNodes(instance))).toContain('Inspector error')
 })
@@ -366,7 +366,7 @@ test('renders parsing before a pending parse finishes and ignores completion aft
   resolveParsing(parsedHeapSnapshot)
   await jest.advanceTimersByTimeAsync(0)
 
-  expect(instance.getComponentState()).toEqual({ fileSize: heapSnapshot.length, loading: true })
+  expect(instance.getComponentState()).toStrictEqual({ fileSize: heapSnapshot.length, loading: true })
   expect(requestRerender).toHaveBeenCalledTimes(1)
 })
 
@@ -391,7 +391,7 @@ test('aborts parsing and releases ownership when a loading view is closed', asyn
   expect(signal?.aborted).toBe(true)
   resolveParsing(parsedHeapSnapshot)
   await jest.advanceTimersByTimeAsync(0)
-  expect(instance.getComponentState()).toEqual({ fileSize: heapSnapshot.length, loading: true })
+  expect(instance.getComponentState()).toStrictEqual({ fileSize: heapSnapshot.length, loading: true })
 })
 
 test('shows a zero-byte file size while parsing is pending', async () => {
@@ -408,7 +408,7 @@ test('shows a zero-byte file size while parsing is pending', async () => {
   })
 
   await started
-  expect(instance.getComponentState()).toEqual({ fileSize: 0, loading: true })
+  expect(instance.getComponentState()).toStrictEqual({ fileSize: 0, loading: true })
   expect(renderNodes(instance).some((node) => node.text === 'File size: 0 B')).toBe(true)
   resolveParsing(parsedHeapSnapshot)
   await jest.advanceTimersByTimeAsync(0)

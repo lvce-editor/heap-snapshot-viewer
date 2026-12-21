@@ -44,23 +44,23 @@ test('formats strings as an indented JSON array sorted by Unicode character leng
   const strings = ['longer', '😀', '', 'é', 'a\nb', 'a', 'a']
   const formatted = formatHeapSnapshotStrings(strings)
   expect(formatted).toBe('[\n  "",\n  "a",\n  "a",\n  "é",\n  "😀",\n  "a\\nb",\n  "longer"\n]')
-  expect(JSON.parse(formatted)).toEqual(['', 'a', 'a', 'é', '😀', 'a\nb', 'longer'])
+  expect(JSON.parse(formatted)).toStrictEqual(['', 'a', 'a', 'é', '😀', 'a\nb', 'longer'])
 })
 
 test('formats empty and single-item string arrays as valid JSON', () => {
   expect(formatHeapSnapshotStrings([])).toBe('[]')
-  expect(JSON.parse(formatHeapSnapshotStrings([]))).toEqual([])
+  expect(JSON.parse(formatHeapSnapshotStrings([]))).toStrictEqual([])
 
   const formatted = formatHeapSnapshotStrings(['single'])
   expect(formatted).toBe('[\n  "single"\n]')
-  expect(JSON.parse(formatted)).toEqual(['single'])
+  expect(JSON.parse(formatted)).toStrictEqual(['single'])
 })
 
 test('preserves quotes, backslashes, Unicode and control characters in JSON strings', () => {
   const controlCharacters = JSON.parse('"\\b\\t\\n\\f\\r\\u0000\\u001f"') as string
   const strings = ['quote " and slash \\', controlCharacters, 'é', '😀']
   const formatted = formatHeapSnapshotStrings(strings)
-  expect(JSON.parse(formatted)).toEqual(['é', '😀', controlCharacters, 'quote " and slash \\'])
+  expect(JSON.parse(formatted)).toStrictEqual(['é', '😀', controlCharacters, 'quote " and slash \\'])
   expect(formatted).toContain('\\b\\t\\n\\f\\r\\u0000\\u001f')
   expect(formatted).toContain('quote \\" and slash \\\\')
 })
@@ -77,12 +77,12 @@ test('rejects malformed strings URIs', () => {
 test('does not mutate the source string table', () => {
   const strings = Object.freeze(['longer', '', 'a'])
   expect(formatHeapSnapshotStrings(strings)).toBe('[\n  "",\n  "a",\n  "longer"\n]')
-  expect(strings).toEqual(['longer', '', 'a'])
+  expect(strings).toStrictEqual(['longer', '', 'a'])
 })
 
 test('providers are read-only and expose no file or directory mutation methods', () => {
   const providers = createHeapSnapshotStringsFileSystemProviders()
-  expect(providers.map((provider) => provider.id)).toEqual(['heapsnapshot-strings', 'heapnapshot-strings'])
+  expect(providers.map((provider) => provider.id)).toStrictEqual(['heapsnapshot-strings', 'heapnapshot-strings'])
   for (const provider of providers) {
     expect(provider.isReadonly()).toBe(true)
     for (const method of ['writeFile', 'mkdir', 'remove', 'rename']) {

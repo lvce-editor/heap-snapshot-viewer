@@ -41,7 +41,7 @@ test('renders metadata, memory usage, sizes, and collapsed aggregate rows', () =
   const dom = render(state)
   const classNames = dom.map((node) => node.className).filter((className) => typeof className === 'string')
 
-  expect(dom[0]).toEqual({
+  expect(dom[0]).toStrictEqual({
     childCount: 3,
     className: 'HeapSnapshotView',
     type: VirtualDomElements.Div,
@@ -98,7 +98,7 @@ test('renders metadata, memory usage, sizes, and collapsed aggregate rows', () =
     className: 'HeapSnapshotTableColumnGroup',
     type: VirtualDomElements.ColGroup,
   })
-  expect(dom.filter((node) => node.type === VirtualDomElements.Col)).toEqual([
+  expect(dom.filter((node) => node.type === VirtualDomElements.Col)).toStrictEqual([
     {
       childCount: 0,
       className: 'HeapSnapshotTableColumnConstructor',

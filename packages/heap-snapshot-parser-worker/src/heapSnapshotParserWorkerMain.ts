@@ -3,8 +3,12 @@ import * as CommandMap from './parts/CommandMap.ts'
 
 const globalScope = globalThis as typeof globalThis & { rpc?: Rpc }
 
-if (!globalScope.rpc) {
-  globalScope.rpc = await WebWorkerRpcClient.create({
-    commandMap: CommandMap.commandMap,
-  })
+const main = async (): Promise<void> => {
+  if (!globalScope.rpc) {
+    globalScope.rpc = await WebWorkerRpcClient.create({
+      commandMap: CommandMap.commandMap,
+    })
+  }
 }
+
+main()

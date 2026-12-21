@@ -13,5 +13,5 @@ test('parseHeapSnapshotInternalEdges', () => {
   const edgeFieldCount = 3
   expect(
     ParseHeapSnapshotInternalEdges.parseHeapSnapshotInternalEdges(nodes, edgeCountOffset, nodeFieldCount, edgeFieldCount),
-  ).toEqual(new Uint32Array([0, 6]))
+  ).toStrictEqual(new Uint32Array([0, 6]))
 })

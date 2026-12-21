@@ -31,7 +31,7 @@ test('groups occupied shallow memory by type', () => {
     ].flat(),
   )
 
-  expect(GetStatisticsInternal.getStatisicsInternal(nodes, nodeFields, nodeTypes)).toEqual({
+  expect(GetStatisticsInternal.getStatisicsInternal(nodes, nodeFields, nodeTypes)).toStrictEqual({
     memoryByType: [
       { name: 'Objects', size: 20 },
       { name: 'Strings', size: 15 },
