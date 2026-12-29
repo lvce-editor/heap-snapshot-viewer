@@ -1,6 +1,7 @@
 {
   "id": "builtin.heap-snapshot-viewer",
   "name": "Heap Snapshot Viewer",
+  "icon": "media/heap-snapshot.svg",
   "description": "Heap Snapshot Viewer",
   "repository": "https://github.com/lvce-editor/heap-snapshot-viewer",
   "browser": "dist/heapSnapshotViewerMain.js",
